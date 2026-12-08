@@ -1,0 +1,223 @@
+\chapter{Revisão da literatura e trabalhos relacionados}
+\label{cap:revisao}
+
+Este capítulo identifica o que a literatura já propõe para inspecionar, depurar, visualizar, rastrear e explicar a execução de agentes BDI, e o que disso falta a quem depura agentes BDI. A seção~\ref{sec:3.1} descreve o protocolo de busca que selecionou os trabalhos, de modo que a seleção possa ser reproduzida, e a seção~\ref{sec:3.2} apresenta esses trabalhos em quatro abordagens.
+
+\section{Protocolo de busca}
+\label{sec:3.1}
+
+O escopo da busca foi definido pelo PICOC antes da escrita da \textit{string}, como recomenda o modelo do curso (Tabela~\ref{tab:picoc}). O elemento de comparação não se aplica, porque a revisão caracteriza abordagens em vez de comparar uma intervenção com outra.
+
+\begin{table}[htbp]
+\centering
+\caption{PICOC da busca}
+\label{tab:picoc}
+\small
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}Y}
+\toprule
+\textbf{Elemento} & \textbf{Definição} \\
+\midrule
+População & programas de agentes BDI ou cognitivos (AgentSpeak, Jason e linguagens próximas) \\
+Intervenção & ferramentas e técnicas de inspeção, depuração, visualização, rastreamento ou explicação da execução \\
+Comparação & não se aplica \\
+Resultado & capacidades oferecidas por cada ferramenta e a forma como foi avaliada \\
+Contexto & desenvolvimento e depuração de sistemas multiagente por quem os programa \\
+\bottomrule
+\end{tabularx}
+\fonte{elaborada pelo autor.}
+\end{table}
+
+A partir da população e da intervenção, a \textit{string} combina dois grupos de termos ligados por conjunção, e o termo \code{tool} restringe os resultados a trabalhos que apresentam ferramentas (Quadro~\ref{qua:string}).
+
+\begin{quadro}[htbp]
+\centering
+\caption{\textit{String}, base, data e total}
+\label{qua:string}
+\small
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|Y|}
+\hline
+\textbf{Item} & \textbf{Valor} \\
+\hline
+\textit{String} & \code{("BDI agent" OR "BDI agents" OR "AgentSpeak" OR "cognitive agent") (debugging OR debugger OR inspection OR visualization OR tracing OR explanation) tool} \\
+\hline
+Base & Google Acadêmico \\
+\hline
+Data & 2 de dezembro de 2026 \\
+\hline
+Filtros & qualquer data, qualquer idioma, ordenação por relevância \\
+\hline
+Total & cerca de 12.700 resultados \\
+\hline
+Analisados & os 100 primeiros (10 páginas) \\
+\hline
+\end{tabularx}
+\fonte{elaborado pelo autor.}
+\end{quadro}
+
+Os critérios de seleção (Tabela~\ref{tab:criterios}) separam a pergunta desta revisão, ``o que o agente fez e por quê?'', de duas perguntas vizinhas: ``o agente está correto?'', respondida por teste e verificação (Exclusão 1), e ``como explicar o agente a quem o usa?'', respondida pela explicação voltada ao usuário final (Exclusão 2).
+
+\begin{table}[htbp]
+\centering
+\caption{Critérios de seleção}
+\label{tab:criterios}
+\small
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}Y}
+\toprule
+\textbf{Tipo} & \textbf{Critério} \\
+\midrule
+Inclusão & o trabalho apresenta ou avalia ferramenta ou técnica para inspecionar, depurar, visualizar, rastrear ou explicar a execução de programas de agentes BDI ou cognitivos \\
+Exclusão 1 & teste automatizado, verificação formal, análise estática ou monitoramento de propriedades \\
+Exclusão 2 & explicação voltada só ao usuário final ou só a outros agentes \\
+Exclusão 3 & plataforma ou linguagem BDI sem foco em inspeção, ou aplicação de BDI a um domínio \\
+Exclusão 4 & versão anterior ou duplicata de um trabalho já incluído (agrupada com a versão mais recente) \\
+Inclusão especial & o manual do Jason \cite{bordini2007}, como documentação do Mind Inspector, a ferramenta de inspeção do Jason \\
+\bottomrule
+\end{tabularx}
+\fonte{elaborada pelo autor.}
+\end{table}
+
+Uma única consulta ao Google Acadêmico não bastaria para essa seleção. A base ordena os resultados por relevância, o que favorece trabalhos muito citados, e permite ler apenas o topo da lista, enquanto trabalhos de 2025 e 2026 ainda têm poucas citações ou não estão indexados. Por isso a busca combinou seis fontes, cada uma para cobrir um limite da anterior. A combinação segue estratégias híbridas de busca: usar só a busca em base ou só a bola de neve pode não bastar, e, em três revisões de engenharia de software, combinar a busca numa base com a bola de neve deu o melhor equilíbrio entre precisão e revocação \cite{mourao2020}.
+
+A primeira fonte é a busca principal, com as 100 primeiras respostas da \textit{string} do Quadro~\ref{qua:string}. Para alcançar os trabalhos recentes, a segunda repete a \textit{string} com o filtro ``desde 2024'' (cerca de 2.590 resultados em 3 de dezembro de 2026) e analisa as 50 primeiras respostas. A terceira é a bola de neve para trás, nas referências dos trabalhos incluídos. A quarta cobre os anais do EMAS (\textit{International Workshop on Engineering Multi-Agent Systems}) de 2024 a 2026, triados pelo título, porque os artigos de 2026 ainda não estavam indexados na data da busca. A quinta verifica a cobertura pela proporção de trabalhos de referência, escolhidos antes da busca, que a busca principal recuperou sozinha. A sexta foi acrescentada depois que o JaCaMo-Web escapou das cinco anteriores e reúne três buscas: duas \textit{strings} com termos de plataforma e de ambiente de desenvolvimento (Jason, JaCaMo, IDE, programação interativa) no OpenAlex, usado porque o Google Acadêmico bloqueou a consulta automatizada; a bola de neve para frente, nos trabalhos que citam os seis trabalhos de referência da verificação de cobertura; e a varredura dos anais de 2024 a 2026 do AAMAS (\textit{International Conference on Autonomous Agents and Multiagent Systems}), da revista JAAMAS (\textit{Autonomous Agents and Multi-Agent Systems}) e do WESAAC (Workshop-Escola de Sistemas de Agentes, seus Ambientes e Aplicações), fórum nacional da comunidade do Jason.
+
+A triagem da busca principal ocorreu em duas etapas, por título e trecho e depois por resumo (Figura~\ref{fig:triagem}). A busca recente repetiu 37 das 50 respostas, e as 13 novas foram excluídas pelos critérios. Na leitura completa, três trabalhos saíram pela Exclusão 2, porque explicam o agente a leigos ou a alunos de um treinamento, e não a quem o programa: \citeonline{broekens2010}, \citeonline{harbers2010} e \citeonline{winikoff2026}. Os dois últimos aparecem no capítulo~\ref{cap:fundamentacao}, como fundamentação sobre a explicação de agentes.
+
+\begin{figure}[htbp]
+\centering
+\caption{Fluxo da triagem}
+\label{fig:triagem}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  every node/.append style={execute at begin node={\hyphenpenalty=10000\relax}},
+  passo/.style={draw, rounded corners=2pt, text width=4.0cm, align=center, minimum height=0.9cm, inner sep=4pt},
+  lado/.style={draw, text width=9.6cm, align=left, inner sep=4pt, anchor=west},
+  seta/.style={-{Stealth[length=2.2mm]}, thick},
+  ramo/.style={-{Stealth[length=2mm]}}
+]
+% Coluna principal
+\node[passo] (busca) at (0,0) {Busca principal no Google Acadêmico: 100 respostas};
+\node[passo] (resumo) at (0,-1.9) {27 trabalhos lidos pelo resumo};
+\node[passo] (incl) at (0,-3.8) {15 trabalhos incluídos pelo resumo};
+\node[passo] (completa) at (0,-10.6) {26 trabalhos lidos por completo};
+\node[passo, fill=gray!12] (final) at (0,-13.1) {\textbf{22 trabalhos no estado da arte}};
+\draw[seta] (busca) -- (resumo);
+\draw[seta] (resumo) -- (incl);
+\draw[seta] (incl) -- (completa);
+\draw[seta] (completa) -- (final);
+% Saídas e entradas
+\node[lado] (t1) at (2.7,-0.95) {Triagem por título e trecho: 73 excluídos};
+\node[lado] (t2) at (2.7,-2.85) {Triagem por resumo: 12 excluídos};
+\node[lado] (fontes) at (2.7,-7.15) {%
+\textbf{Outras fontes}\\[2pt]
+$\bullet$ Busca recente (50 respostas): 37 repetidas, 13 novas excluídas\\
+$\bullet$ Bola de neve para trás: + \citeonline{ahlbrecht2024a}, + \citeonline{collier2007}, + \citeonline{hindriks2012}, + \citeonline{doanvanbien2010}, + \citeonline{harbers2010}\\
+$\bullet$ Fora das fontes: + \citeonline{amaral2020} (ver nota)\\
+$\bullet$ Busca por plataforma e bola de neve para frente: + \citeonline{rodriguez2024}, com o resumo estendido de \citeonline{rodriguez2025} agrupado (Exclusão 4)\\
+$\bullet$ Anais do EMAS 2024 a 2026 (69 artigos): + \citeonline{davies2026}, + \citeonline{winikoffetal2026}, + \citeonline{ancona2026}, + \citeonline{yan2026}\\
+$\bullet$ AAMAS, JAAMAS e WESAAC 2024 a 2026 (1.787 títulos): nenhum outro incluído};
+\node[lado] (t3) at (2.7,-11.85) {Exclusão 2: retira \citeonline{broekens2010}, \citeonline{harbers2010} e \citeonline{winikoff2026}\\ Exclusão 4: agrupa \citeonline{lam2005} com \citeonline{bosse2008}};
+\draw[ramo] (0,-0.95) -- (t1.west);
+\draw[ramo] (0,-2.85) -- (t2.west);
+\draw[ramo] (fontes.west) -- (0,-7.15);
+\draw[ramo] (0,-11.85) -- (t3.west);
+\end{tikzpicture}
+\fonte{elaborada pelo autor.}
+\nota{\citeonline{amaral2020} entrou pelas referências de \citeonline{almeidaneto2026}, trabalho citado no capítulo~\ref{cap:introducao} e que não faz parte da revisão. As fontes não o recuperaram porque o título fala de programação interativa, sem termos de depuração ou explicação, e foi esse caso que levou à sexta fonte.}
+\end{figure}
+
+A verificação de cobertura confirmou a necessidade das fontes complementares. Dos seis trabalhos de referência, \citeonline{koeman2017a}, \citeonline{winikoff2017}, \citeonline{yan2025}, \citeonline{davies2024}, \citeonline{davies2026} e \citeonline{winikoffetal2026}, a busca principal recuperou os quatro primeiros. Os dois do EMAS 2026 não apareceram nem na busca recente e só entraram pela quarta fonte.
+
+\section{Estado da arte}
+\label{sec:3.2}
+
+Os trabalhos selecionados se agrupam em quatro abordagens, definidas pelo que entregam a quem depura. Os depuradores controlam a execução; os trabalhos de rastro explicam a partir de registros da execução; os de perguntas e diálogo respondem a questões sobre o comportamento; e as ferramentas de visualização mostram o estado e a sua evolução. A Tabela~\ref{tab:trabalhos} resume os trabalhos, e as subseções seguintes os apresentam por abordagem, cada uma encerrada pelo que a abordagem não oferece a quem depura.
+
+\begin{table}[htbp]
+\centering
+\caption{Trabalhos relacionados}
+\label{tab:trabalhos}
+\scriptsize
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{2.7cm}YY}
+\toprule
+\textbf{Trabalho} & \textbf{Plataforma} & \textbf{Abordagem} & \textbf{Como foi avaliado} \\
+\midrule
+\citeonline{lam2005}; \citeonline{bosse2008} & sistema próprio em Java (veículos aéreos não tripulados, VANTs) & rastro e explicação & um estudo de caso com 3 VANTs \\
+\citeonline{dastani2010} & 2APL & depurador & não informada no resumo \\
+\citeonline{koeman2017a} & GOAL (esboço para o Jason) & depurador no nível do código-fonte & questionário com 94 duplas de alunos \\
+\citeonline{koeman2017b} & GOAL & depurador omnisciente & custo do registro e reprodução das mesmas falhas com e sem registro em 126 sistemas de alunos \\
+\citeonline{koeman2019} & GOAL & tese que reúne os depuradores & reúne as avaliações anteriores \\
+\citeonline{collier2007} & Agent Factory (AFAPL) & depurador com histórico por ciclo & descrição da ferramenta \\
+\citeonline{hindriks2012} & linguagem de regras abstrata & depuração como explicação & uma sessão de exemplo \\
+\citeonline{winikoff2017} & subconjunto do AgentSpeak & perguntas ``por quê?'' e ``por que não?'' & um cenário \\
+\citeonline{dennis2022} & SimpleBDI & diálogo sobre rastros & provas das propriedades do diálogo e exemplos gerados entre dois programas \\
+\citeauthoronline{ahlbrecht2024a} (\citeyear{ahlbrecht2024a}; \citeyear{ahlbrecht2024b}) & Jason & depuração algorítmica & oito tipos de defeito inseridos, prova de completude e simulação do número de perguntas \\
+\citeonline{davies2024} & Jason & rastro e reconstrução do estado & um exemplo do repositório do Jason \\
+\citeonline{davies2026}, Ex-Plan & MicroASL (AgentSpeak próprio) & explicação contrastiva a partir do rastro & três cenários \\
+\citeonline{winikoffetal2026}, AgentSpeaX & Jason & explicação a partir do rastro & um caso, com rastro traduzido à mão \\
+\citeonline{ancona2026} & Jason (VEsNA) & rastro como base para verificar, explicar e aprender & visão com exemplos \\
+\citeauthoronline{yan2025} (\citeyear{yan2025}; \citeyear{yan2026}) & JaCaMo (Jason) & rastro e explicação em vários níveis; em 2026, o SMA inteiro & exemplos com defeitos inseridos; em 2026, exemplos ilustrativos \\
+\citeonline{rodriguez2024}; \citeonline{rodriguez2025}, TriQPAN & SARL & registro de cada decisão e perguntas ``por quê?'' e ``por que não?'' & dois exemplos \\
+\citeonline{bordini2007} & Jason & Mind Inspector & não se aplica (manual) \\
+\citeonline{doanvanbien2010}, AgentSpotter & Agent Factory & perfilamento e diagrama espaço-tempo & demonstração num \textit{benchmark} \\
+\citeonline{amaral2020}, JaCaMo-Web & JaCaMo (Jason) & inspeção e alteração em tempo de execução & demonstração com um exemplo \\
+\citeonline{neres2026}, MASPY-GUI & MASPY & visualização e histórico & desempenho com até 1.000 agentes e questionário de usabilidade com 28 participantes \\
+\bottomrule
+\end{tabularx}
+\fonte{elaborada pelo autor.}
+\end{table}
+
+\subsection{Depuradores}
+\label{sec:3.2.1}
+
+Os depuradores de agentes cognitivos partem da técnica de suspender a execução, adaptada ao fato de que parte do comportamento do agente não tem lugar no código. Por isso, distinguem pontos de parada ligados a um lugar no código de pontos ligados ao ciclo de decisão, como a chegada de uma mensagem \cite[p.~944]{koeman2017a}. Um método de projeto de depuradores no nível do código-fonte usa a gramática da linguagem e o ciclo de decisão para definir esses pontos e o fluxo de passo a passo; foi implementado para a linguagem GOAL e esboçado, sem implementação, para o Jason \cite[p.~958--960]{koeman2017a}. Num questionário com 94 duplas de alunos que usaram o depurador, a execução passo a passo e a inspeção do estado foram as funções consideradas mais úteis, e o uso de vários agentes foi apontado como a maior fonte de problemas \cite[p.~962]{koeman2017a}.
+
+Na mesma linha de pesquisa, a depuração omnisciente grava a execução para permitir voltar no tempo sem executar o programa de novo \cite[p.~265]{koeman2017b}. Como parte das mudanças de estado não vem do código, o registro precisa estar integrado ao interpretador, e ele guarda as mudanças de estado em vez de cópias inteiras do estado \cite[p.~267--268]{koeman2017b}. O custo desse registro foi medido em ciclos executados por minuto, e, em 126 sistemas de alunos, as mesmas falhas ocorreram com e sem o registro \cite[p.~268--270]{koeman2017b}. Mesmo com esses resultados, a tese que reúne os dois depuradores registra dois limites: trabalhar com mais de um punhado de agentes ainda complica muito o desenvolvimento, e o depurador omnisciente só alcança todo o seu potencial com um mecanismo que explique, a partir do histórico, por que uma ação aconteceu ou não \cite[p.~118]{koeman2019}.
+
+O problema da reprodução de falhas já aparecia no inspetor do Agent Factory, uma década antes. Esse inspetor acrescenta pontos de parada em componentes do interpretador \cite[p.~242--243]{collier2007} e um histórico que guarda os estados anteriores do agente, com navegação e busca de estados de interesse, como os estados em que o agente tem uma crença \cite[p.~240]{collier2007}. O histórico é justificado pelo fato de que avançar o agente passo a passo é intrusivo e impede reproduzir defeitos de concorrência \cite[p.~245]{collier2007}.
+
+Outra proposta desloca o foco do controle da execução para a explicação. Se localizar um defeito exige explicar por que o comportamento inesperado ocorreu, a depuração pode ser conduzida por perguntas ``por quê?'' e ``por que não?'', respondidas a partir do rastro e da ordem de avaliação das regras, numa linguagem de regras sem planos \cite[p.~31, 36, 39]{hindriks2012}. O autor registra como limite a ausência de planos, cuja inclusão exigiria um quarto tipo de pergunta, ``por que (não) o plano $\pi$?'' \cite[p.~44]{hindriks2012}. Para o 2APL, há ainda a proposta de asserções sobre o comportamento cognitivo e temporal do agente, que disparam a depuração quando são violadas \cite{dastani2010}.
+
+No Jason, a depuração algorítmica combina a pergunta com a localização do defeito: parte de um objetivo não alcançado e pergunta a quem depura sobre os subobjetivos até localizar o plano com defeito \cite{ahlbrecht2024b}. A avaliação percorre oito tipos de defeito inseridos pelo autor \cite[p.~125--136]{ahlbrecht2024b}, prova que o método encontra todo defeito que se manifesta como objetivo não alcançado \cite[p.~137--141]{ahlbrecht2024b} e simula o número de perguntas necessárias \cite[p.~146]{ahlbrecht2024b}.
+
+Em conjunto, os depuradores suspendem a execução, voltam no tempo ou conduzem quem depura até o defeito, e dois deles guardam e navegam o histórico por ciclo \cite{collier2007,koeman2017b}. Nenhum, porém, mostra, para cada etapa do ciclo, a escolha feita e os candidatos descartados: o porquê aparece apenas como resposta a uma pergunta, numa linguagem sem planos \cite{hindriks2012}.
+
+\subsection{Rastro e explicação a partir de registros}
+\label{sec:3.2.2}
+
+Uma segunda abordagem registra a execução e a interpreta após a execução, para produzir explicações. O Tracer recebe as observações que o próprio sistema registra (crenças, objetivos, intenções, ações e mensagens) e as liga num grafo causal por sete heurísticas, cujas sugestões quem usa aceita ou corrige \cite[p.~357]{bosse2008}. Combinado a um verificador de propriedades sobre os rastros, ele aponta o comportamento a explicar, e a avaliação é um estudo de caso com três VANTs \cite[p.~364]{bosse2008}. A causa de cada observação, nesse caso, resulta das heurísticas e da revisão do usuário.
+
+No Jason, o registro passa a vir do interpretador. Um arcabouço de explicação em vários níveis estende as classes do agente e da arquitetura do Jason para registrar os eventos do ciclo de cada agente e mantém o histórico de todos os agentes em memória, porque os autores não pretendiam executar sistemas longos \cite[p.~29--30]{yan2025}. A explicação ocorre após a execução: o usuário carrega os registros numa aplicação web, que mostra a narrativa de cada agente, a causa de cada evento e o ciclo de vida de um objetivo ou de uma intenção \cite[p.~31, 33]{yan2025}. A avaliação usa exemplos com o robô doméstico do Jason \cite[p.~33--37]{yan2025}. A extensão de 2026 leva a explicação ao sistema inteiro, incluindo ambiente, organização e interação, e mantém em andamento o nível de domínio e a implementação \cite[p.~16]{yan2026}.
+
+Os trabalhos de Davies e Esfandiari são os mais próximos deste na forma de capturar a execução. O primeiro aplica o padrão \textit{event sourcing} ao Jason: a partir dos registros do interpretador, um simulador externo repete os passos do ciclo e reconstrói o estado do agente em qualquer instante de uma execução terminada, e, ao fazê-lo, os autores encontram divergências entre a semântica formal do Jason e a sua implementação em Java \cite[p.~70]{davies2024}. A avaliação confere o estado reconstruído contra o estado registrado no exemplo do robô de limpeza do repositório do Jason \cite[p.~74]{davies2024}, e a integração da reconstrução ao Mind Inspector, para voltar e repetir a execução em tempo de execução, fica como trabalho futuro \cite[p.~75]{davies2024}. O segundo trabalho, o Ex-Plan, usa esse tipo de rastro para responder perguntas contrastivas (``por que X e não Y?''). Ele foi avaliado num interpretador AgentSpeak próprio, o MicroASL \cite[p.~13]{davies2026}, e falha quando o contexto usa regras, porque a condição passa a depender de uma regra derivada que o rastro não guarda \cite[p.~15]{davies2026}. Como o Jason admite regras na base de crenças (seção~\ref{sec:2.3}), esse limite alcança programas Jason.
+
+O mesmo limite do recálculo aparece no AgentSpeaX, que explica uma ação pelos objetivos, crenças e preferências que a levaram, a partir de um rastro com o instante de cada passo. A execução do Jason foi traduzida à mão para o explicador em Prolog \cite[p.~14]{winikoffetal2026}, que avalia os contextos dos planos sobre estados de crença indexados no tempo e não rastreia regras recursivas, regras com negação por falha nem regras com várias derivações \cite[p.~13, 15]{winikoffetal2026}. Parte dos mesmos autores propõe o rastro como base comum para verificar, explicar e aprender em sistemas que integram o Jason, numa visão ilustrada por exemplos sobre o VEsNA \cite[p.~1, 5]{ancona2026}.
+
+Essa abordagem, portanto, já registra o ciclo do Jason e, em alguns casos, a causa de cada evento. A explicação, porém, ocorre após a execução ou recalcula a decisão a partir do registro, e nenhum desses trabalhos mostra a quem depura as decisões do ciclo em tempo de execução. Sempre que a explicação recalcula a decisão em vez de usar o resultado obtido pelo interpretador, ela pode apresentar um motivo diferente daquele que levou o agente a agir.
+
+\subsection{Explicação por perguntas e diálogo}
+\label{sec:3.2.3}
+
+A terceira abordagem parte das perguntas de quem depura. A depuração por perguntas ``por quê?'' e ``por que não?'' do Whyline foi adaptada ao AgentSpeak, com as perguntas e as respostas formalizadas e uma implementação demonstrada num cenário \cite[p.~251]{winikoff2017}. Nessa formalização, uma instrução foi executada porque o plano que a contém foi selecionado, e o plano foi selecionado porque o seu contexto era verdadeiro e os contextos de todos os planos relevantes anteriores a ele eram falsos \cite[p.~254]{winikoff2017}. Essa é a mesma regra que o Jason aplica por padrão (seção~\ref{sec:2.3}). A interface com o usuário, a avaliação com usuários, vários agentes, planos disparados por crença e intenções concorrentes ficam como trabalho futuro \cite[p.~258]{winikoff2017}. Esse recorte exclui uma das fontes de defeito de agentes Jason, a interferência entre intenções concorrentes que alteram as mesmas crenças \cite[p.~130]{ahlbrecht2024b}.
+
+A explicação por diálogo leva a pergunta a dois participantes, comparando os seus rastros para encontrar o ponto em que o comportamento diverge, numa linguagem BDI simplificada, o SimpleBDI \cite[p.~3]{dennis2022}. Na implementação, os dois participantes são programas, e o lado chamado de humano também é um agente de software \cite[p.~20]{dennis2022}.
+
+O TriQPAN aproxima as perguntas do registro de cada decisão. Nesse padrão de projeto, cada processo de decisão do agente emite um evento com o gatilho, o que foi consultado no estado mental, o critério, as ações tomadas e as notificações \cite[p.~1623--1624]{rodriguez2024}. Embutido no motor de objetivos do SARL, o padrão grava os eventos num banco sobre o qual as explicações são consultas: ``por quê?'', ``por que não?'' e ``por que esta preferência?'' sobre objetivos e planos, consultas temporais e consultas contínuas \cite[p.~1625]{rodriguez2024}. Como os eventos chegam ao banco enquanto o sistema executa, uma consulta contínua acompanha a execução, e o exemplo do drone mostra as decisões em tempo de execução \cite[p.~1625, 1627]{rodriguez2024}. Na seleção de plano, o registro guarda os planos aplicáveis, a nota de cada um e o critério \cite[p.~1628]{rodriguez2024}. Esse resultado depende de duas condições: o motor de decisão precisa ser escrito para emitir os eventos, e as explicações são consultas ao banco, traduzidas para frases simples \cite[p.~1626, 1628]{rodriguez2024}. A avaliação consiste em dois exemplos \cite[p.~1627--1628]{rodriguez2024}. Ela não inclui usuários nem mede o custo de gravar os eventos. A extensão de 2025 liga cada decisão ao requisito que a justifica \cite{rodriguez2025}.
+
+Essa abordagem, portanto, já responde ``por quê?'' e ``por que não?'' sobre as decisões do agente, e o TriQPAN o faz em tempo de execução. Fora do SARL, porém, as respostas exigem uma linguagem restrita ou um diálogo entre programas, e nenhum dos trabalhos foi avaliado com pessoas depurando um programa. O TriQPAN explica a escolha de plano pela nota de cada plano aplicável. Num programa AgentSpeak(L), o plano é escolhido pelo contexto, e a pergunta de quem depura é qual termo do contexto falhou, e não qual nota o plano recebeu.
+
+\subsection{Visualização e histórico da execução}
+\label{sec:3.2.4}
+
+A quarta abordagem mostra o estado do agente e a sua evolução. O Mind Inspector, no modo de depuração, mostra as mudanças nas atitudes mentais de cada agente a cada ciclo, com controles para avançar um ciclo ou executar até um plano anotado como ponto de parada \cite[p.~19]{bordini2007}. Com uma opção de configuração, guarda o estado de todos os ciclos para navegação, e esse histórico, por guardar o estado inteiro a cada ciclo, cresce rapidamente em memória \cite[p.~266]{koeman2017b}.
+
+O AgentSpotter aplica ao Agent Factory conceitos de perfilamento de desempenho \cite[p.~1--2]{doanvanbien2010}. O seu diagrama espaço-tempo dispõe uma linha do tempo por agente, com as tarefas de processamento de cada um e as mensagens entre eles, o que permite acompanhar a interação entre agentes num eixo de tempo comum \cite[p.~14]{doanvanbien2010}. A avaliação é uma demonstração num \textit{benchmark} \cite[p.~6]{doanvanbien2010}.
+
+O JaCaMo-Web leva a inspeção ao tempo de execução e acrescenta a alteração do sistema. Como IDE no navegador para programação interativa, permite criar, alterar e destruir agentes, artefatos e organizações enquanto o sistema executa \cite[p.~2]{amaral2020}, e a sua interface de agentes permite criar, inspecionar, editar e encerrar agentes \cite[p.~4]{amaral2020}. O texto não descreve histórico da execução nem as escolhas do ciclo.
+
+O MASPY-GUI combina visões do sistema, dos agentes, do ambiente e das mensagens com uma linha do tempo que avança e retrocede na execução \cite[p.~9]{neres2026}. É o único trabalho desta abordagem avaliado com usuários: além do desempenho com até 1.000 agentes \cite[p.~13]{neres2026}, a usabilidade foi medida com 28 participantes pela \textit{System Usability Scale} (SUS), com pontuação combinada de 79,92 \cite[p.~16]{neres2026}. O mesmo trabalho afirma que o Mind Inspector do Jason não oferece navegação numa linha do tempo \cite[p.~5]{neres2026}. A opção de histórico descrita acima contradiz essa afirmação.
+
+As ferramentas dessa abordagem mostram o estado e o que mudou nele, mas não por que mudou: nenhuma apresenta a etapa do ciclo que causou cada mudança nem os candidatos que cada seleção descartou.

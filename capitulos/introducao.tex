@@ -1,0 +1,70 @@
+\chapter{Introdução}
+\label{cap:introducao}
+
+Este capítulo apresenta o problema que o trabalho investiga e a questão de pesquisa que dele decorre (seção~\ref{sec:1.1}), os objetivos (seção~\ref{sec:1.2}), a metodologia (seção~\ref{sec:1.3}) e a organização do texto (seção~\ref{sec:1.4}).
+
+\section{Conceituação}
+\label{sec:1.1}
+
+A pesquisa sobre agentes autônomos cresceu com o uso de modelos de linguagem de grande porte (LLMs) como o controlador que decide as ações do agente \cite[p.~1--2]{wang2024}. Para sistemas que decidem e agem com autonomia, a explicabilidade tornou-se uma propriedade desejada \cite[p.~1]{yan2025}. Nos sistemas baseados em agentes, ela diz respeito à possibilidade de as pessoas obterem explicações sobre as decisões e as ações que os agentes tomam e executam com autonomia, o que interessa tanto ao usuário final quanto a quem desenvolve, que pode usar as explicações para encontrar e entender problemas durante a depuração \cite[p.~2]{yan2025}.
+
+O modelo e a arquitetura de agente adotados podem ter forte impacto sobre essa explicabilidade, e modelos cognitivos de alto nível, como o BDI (\textit{Belief, Desire, Intention}), favorecem, em princípio, a explicabilidade desde o projeto \cite[p.~2]{yan2025}. As pessoas atribuem crenças, desejos e intenções, conceitos da psicologia popular, também a objetos artificiais e, por isso, esperam explicações nos mesmos conceitos com que explicam o comportamento humano, e o modelo BDI se constrói explicitamente sobre esses conceitos \cite[p.~30]{miller2019}. Nele, as crenças, os desejos e as intenções representam, respectivamente, os estados informacional, motivacional e deliberativo do agente e determinam o seu comportamento \cite[p.~312]{rao1995}.
+
+Além dos conceitos, a forma como um agente BDI executa também favorece a explicação: a execução BDI produz transições de estado simbólicas e alternativas explícitas, que podem ser citadas diretamente para explicar por que um curso de ação foi tomado e outro não \cite[p.~4]{davies2026}. Para exemplificar, no AgentSpeak(L), uma das linguagens mais influentes para programar agentes BDI \cite[p.~3]{bordini2007}, um programa declara crenças iniciais, objetivos iniciais e planos, e cada plano associa um evento disparador a uma condição sobre as crenças, chamada contexto, e a um corpo, a sequência de instruções que o agente executa, como ações sobre o ambiente e atualizações de crenças \cite[p.~18, 20]{ahlbrecht2024b}. Vários planos podem tratar o mesmo evento com contextos diferentes, como planos para chegar a um destino que variam com as condições do tempo \cite[p.~18]{ahlbrecht2024b}.
+
+O programa de um agente BDI, porém, não determina em que ordem nem em que momento os seus planos executam e, portanto, em que ordem e em que momento o agente age. Isso o diferencia de um programa imperativo, em que as instruções executam na ordem em que foram escritas e um procedimento executa quando outro o chama diretamente. Num programa BDI, nenhum plano chama outro: cada regra de plano diz quando um plano pode ser usado para alcançar um objetivo ou responder a uma mudança nas crenças, e os eventos que acionam os planos vêm do ambiente, como novos objetivos e percepções, ou do próprio agente, como os subobjetivos gerados pelos planos em execução \cite[p.~4914]{desilva2020}. Como esses eventos surgem em momentos que o programa não fixa, vários deles podem esperar tratamento enquanto outros planos ainda executam, e o agente precisa escolher qual evento tratar e qual plano executar primeiro. Essa decisão cabe ao ciclo de raciocínio que o interpretador repete, cujos passos permaneceram em grande parte constantes ao longo da pesquisa sobre agentes BDI \cite[p.~4915]{desilva2020}. Cada uma dessas escolhas depende do estado do agente naquele ciclo: dos eventos e das intenções pendentes e das crenças que valem naquele momento.
+
+Portanto, é o ciclo que impõe ao programa o seu fluxo de controle e atualiza o estado do agente em pontos fixos, independentes do código-fonte \cite[p.~943]{koeman2017a}. A chegada de uma mensagem, por exemplo, altera o estado do agente sem que nenhuma linha do código-fonte a solicite \cite[p.~944]{koeman2017a}. Em consequência, as decisões que o interpretador toma a cada ciclo não aparecem no código-fonte, e, como dependem do estado do agente naquele ciclo, ler o código-fonte não basta para saber qual foi o resultado de cada uma. Por isso, é difícil para quem programa relacionar o código-fonte aos efeitos que ele produz no comportamento do agente \cite[p.~942]{koeman2017a}.
+
+A separação entre o código-fonte e as decisões do interpretador pesa na depuração. Depurar programas de agentes cognitivos é particularmente difícil, porque envolve concorrência, um ambiente dinâmico e um modelo de execução complexo, que inclui o tratamento de falhas \cite[p.~251]{winikoff2017}. Para localizar o defeito que produziu um comportamento inesperado, quem depura precisa explicar por que esse comportamento ocorreu \cite[p.~31]{hindriks2012}. Num agente BDI, a causa pode estar numa decisão do ciclo: o evento tratado antes de outro, o plano descartado porque um termo do contexto era falso ou a intenção que recebeu a vez de executar (seção~\ref{sec:2.4}). A dificuldade aparece também nos dados de uso. Num questionário com 94 duplas de estudantes que programavam agentes na linguagem GOAL, os respondentes relataram gastar cerca de um terço do tempo depurando e testando, e apontaram o uso de vários agentes como a maior fonte de problemas na depuração \cite[p.~962]{koeman2017a}.
+
+A literatura sobre a inspeção, a depuração e a explicação de agentes BDI se agrupa em quatro abordagens, detalhadas no capítulo~\ref{cap:revisao}. Os depuradores suspendem a execução ou a gravam para voltar no tempo \cite{koeman2017a,koeman2017b}, mas não mostram a decisão tomada em cada etapa do ciclo. Os trabalhos de rastro explicam o comportamento a partir de registros \cite{davies2024,yan2025}, mas a explicação ocorre após a execução ou recalcula a decisão a partir do registro. Os trabalhos de perguntas e diálogo respondem ``por quê?'' e ``por que não?'', mas num subconjunto do AgentSpeak que deixa de fora as intenções concorrentes \cite{winikoff2017} ou comparando os rastros de dois programas numa linguagem BDI simplificada \cite{dennis2022}. O TriQPAN responde a essas perguntas em tempo de execução, mas exige que o motor de decisão do agente seja escrito segundo o padrão \cite{rodriguez2024}. As ferramentas de visualização mostram o estado a cada ciclo, mas não a decisão que levou de um estado ao seguinte. Entre elas está o Mind Inspector, a ferramenta de inspeção do Jason, um interpretador de uma versão estendida do AgentSpeak \cite[p.~3]{bordini2007}.
+
+Consideradas em conjunto, as quatro abordagens deixam quem depura agentes BDI sem uma ferramenta que mostre, em tempo de execução, o que o interpretador fez em cada etapa do ciclo e por que tomou cada decisão, com os candidatos descartados e o resultado de cada condição tal como o interpretador o obteve, sem exigir que o motor de decisão do agente seja reescrito. Os autores de dois dos trabalhos mais próximos deste registram partes dessa falta como trabalho futuro. O depurador omnisciente do GOAL só alcança todo o seu potencial com um mecanismo que explique, a partir do histórico, por que uma ação aconteceu ou não \cite[p.~118]{koeman2019}, e a reconstrução do estado do Jason deveria ser integrada ao Mind Inspector, para permitir voltar e repetir a execução em tempo de execução \cite[p.~75]{davies2024}.
+
+Este trabalho trata essa lacuna pelo projeto de ferramentas e expressa o que uma ferramenta deve registrar e apresentar como princípios de projeto, prescrições que declaram o público, o objetivo, o contexto e o mecanismo de cada uma (seção~\ref{sec:2.7}). Como os princípios prescrevem o que registrar e como apresentar as decisões de um ciclo com seleções de evento, de plano e de intenção, eles se aplicam, em tese, a qualquer interpretador que execute um ciclo desse tipo. Essa lacuna e esse caminho de solução levam à questão de pesquisa deste trabalho:
+
+\textbf{Que princípios de projeto permitem a uma ferramenta explicar, a quem depura agentes BDI, cada etapa do ciclo de raciocínio a partir do que o interpretador registrou, em tempo de execução?}
+
+\section{Objetivos}
+\label{sec:1.2}
+
+O objetivo geral deste trabalho é responder à questão de pesquisa, propondo esses princípios de projeto e avaliando-os numa ferramenta que os instancia no Jason.
+
+Para alcançá-lo, o trabalho cumpre objetivos específicos encadeados, do levantamento à avaliação. Primeiro, caracteriza o que a literatura propõe para inspecionar, depurar e explicar agentes BDI e o que falta a quem os depura (capítulo~\ref{cap:revisao}). A partir dessa caracterização, enuncia os princípios de projeto, cada um com a sua origem na literatura, e os instancia numa ferramenta para o Jason (capítulo~4). A instanciação é então avaliada de três formas: pela correspondência entre o que a ferramenta mostra e o que o interpretador registrou, junto com o custo da captura em tempo e em memória; pelo uso por estudantes, com a ferramenta sozinha e em comparação com o Mind Inspector; e pela comparação analítica, por aspectos, com os trabalhos da revisão (capítulo~5).
+
+\section{Metodologia}
+\label{sec:1.3}
+
+O trabalho segue a \textit{Design Science Research}, método indicado quando se constrói um artefato para resolver um problema e a avaliação desse artefato produz conhecimento \cite[p.~67--102]{dresch2015}. Aqui, o conhecimento proposto são os princípios de projeto, e a ferramenta construída neste trabalho é o artefato que os instancia. Essa relação define o alcance da avaliação: ela mede a instanciação, e não os princípios em geral, e por isso sustenta os princípios de forma indireta. A Tabela~\ref{tab:objetivos} relaciona cada objetivo específico ao método que o cumpre, à evidência produzida e ao capítulo em que aparece.
+
+\begin{table}[htbp]
+\centering
+\caption{Objetivos específicos, métodos e evidências}
+\label{tab:objetivos}
+\footnotesize
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm}YY>{\centering\arraybackslash}p{1.4cm}}
+\toprule
+\textbf{Objetivo específico} & \textbf{Método} & \textbf{Evidência} & \textbf{Capítulo} \\
+\midrule
+caracterizar o que a literatura propõe e o que falta a quem depura & revisão da literatura com protocolo de busca & trabalhos classificados por abordagem, com o que cada um cobre e o que falta & 3 \\
+enunciar os princípios e instanciá-los numa ferramenta para o Jason & derivação dos princípios a partir da revisão; projeto e implementação & princípios com origem e página; ferramenta implementada & 4 \\
+avaliar a instanciação & comparação automática entre o que a ferramenta mostra e o que o interpretador registrou; medição de custo contra limiares definidos antes da medição; estudo com estudantes; comparação analítica por aspectos & divergências por etapa; tempo e memória por ciclo; acerto, tempo e usabilidade relatada; tabela por aspecto com a origem de cada célula (execução ou leitura) & 5 \\
+\bottomrule
+\end{tabularx}
+\fonte{elaborada pelo autor.}
+\end{table}
+
+A instanciação usa o Jason pelo alcance desse interpretador. O Jason é amplamente usado e, no \textit{Multi-Agent Programming Contest}, é o arcabouço de agentes empregado com mais frequência \cite[p.~20]{ahlbrecht2024b}. Ele também forma a dimensão dos agentes do JaCaMo \cite[p.~223]{almeidaneto2026} e é usado no ensino de agentes BDI \cite[p.~25]{lazarin2023}. Para alcançar esse público, a ferramenta é desenvolvida com a intenção de ser incorporada à distribuição do interpretador.
+
+A avaliação trata a correspondência com o interpretador como uma propriedade verificável. Em vez de julgar se as explicações parecem adequadas, ela compara a causa e o resultado mostrados pela ferramenta com o que o interpretador registrou no momento da decisão. Essa verificação responde ao limite dos trabalhos que recalculam a decisão a partir do rastro, cujo recálculo falha em casos registrados pelos próprios autores (\citeauthor{davies2026}, \citeyear{davies2026}, p.~15; \citeauthor{winikoffetal2026}, \citeyear{winikoffetal2026}, p.~13).
+
+O escopo do trabalho se restringe à observação do raciocínio de cada agente. A ferramenta não suspende a execução, não oferece pontos de parada e não altera o agente em execução, e também não mostra o ambiente nem a organização do sistema multiagente, porque o objeto da explicação é o ciclo de raciocínio. O histórico existe apenas enquanto o sistema executa e fica limitado a uma janela de ciclos retidos, e a análise de uma execução salva, após a execução, está fora do escopo. Como o ciclo é local a cada agente, a ordem entre ciclos de agentes diferentes é aproximada, e o modo de execução do Jason em que as fases do ciclo executam de forma concorrente, sem fronteira entre ciclos, está fora do escopo.
+
+A avaliação também tem limites. Os princípios são testados apenas no Jason, e o estudo com usuários é exploratório: uma diferença observada entre as ferramentas indica associação, sem provar que a explicação a causou. Estudantes fazem parte do público, mas o trabalho não mede aprendizagem, o que exigiria outro desenho de estudo.
+
+\section{Organização do texto}
+\label{sec:1.4}
+
+O restante do texto segue a ordem dos objetivos específicos. O capítulo~\ref{cap:fundamentacao} apresenta os conceitos de que o trabalho depende: agentes e sistemas multiagente, o modelo BDI, o AgentSpeak e o Jason, as etapas do ciclo de raciocínio do Jason, as técnicas de depuração, a explicação do comportamento de agentes e a noção de princípio de projeto. O capítulo~\ref{cap:revisao} descreve o protocolo da revisão e os trabalhos encontrados, agrupados em quatro abordagens, e assim cumpre o primeiro objetivo específico. O capítulo~4 enuncia os princípios e descreve a ferramenta que os instancia. O capítulo~5 apresenta a avaliação da instanciação, e o capítulo~6 responde à questão de pesquisa e retoma as contribuições, as limitações e os trabalhos futuros.

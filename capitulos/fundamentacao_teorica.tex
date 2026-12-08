@@ -1,0 +1,161 @@
+\chapter{Fundamentação teórica}
+\label{cap:fundamentacao}
+
+Este capítulo reúne os conceitos de que os capítulos seguintes dependem. Parte da noção de agente e de sistema multiagente, passa pelo modelo BDI e pela linguagem que o implementa no Jason e chega ao ciclo de raciocínio do interpretador, onde se localizam as decisões que este trabalho propõe explicar. As três últimas seções tratam da forma de investigar essas decisões: as técnicas de depuração, a explicação do comportamento de agentes e os princípios de projeto que orientam uma ferramenta.
+
+\section{Agentes e sistemas multiagente}
+\label{sec:2.1}
+
+Um agente de software está inserido num ambiente, recebe informações sobre ele por sensores, processa essas informações com uma lógica interna e altera o ambiente por atuadores, e as mudanças, percebidas de novo, repetem esse ciclo de percepção e ação \cite[p.~15]{ahlbrecht2024b}. Desse agente espera-se autonomia, proatividade, reatividade e capacidade social, isto é, a capacidade de interagir com outros agentes para alcançar os seus objetivos \cite[p.~15--16]{ahlbrecht2024b}. Quando vários agentes são usados para resolver um problema, o conjunto é chamado de sistema multiagente (SMA) \cite[p.~1]{koeman2019}. Na programação orientada a agentes, a autonomia é programada em termos do estado cognitivo do agente, como crenças e objetivos \cite[p.~943]{koeman2017a}.
+
+\section{O modelo BDI}
+\label{sec:2.2}
+
+A arquitetura BDI se baseia no modelo de raciocínio prático humano de Bratman e compõe o estado mental do agente de crenças, desejos e intenções. As crenças descrevem o que o agente acredita saber sobre o mundo, sem que precisem ser verdadeiras; os desejos descrevem as suas motivações, que podem se contradizer; e as intenções são desejos com os quais o agente já se comprometeu \cite[p.~16]{ahlbrecht2024b}. Na arquitetura proposta por Rao e Georgeff, o interpretador repete um laço em que gera opções, delibera entre elas, atualiza as intenções, executa e recebe os novos eventos externos \cite[p.~316]{rao1995}. A arquitetura BDI tornou-se a abordagem predominante na implementação de agentes racionais \cite[p.~6]{bordini2007}.
+
+Para este trabalho, a consequência relevante do modelo é que as atitudes do agente aparecem no próprio código-fonte. Por isso, o comportamento do agente pode ser explicado nos termos em que foi escrito, isto é, pelas crenças e pelos objetivos que levaram a uma ação (\citeauthor{hindriks2012}, \citeyear{hindriks2012}, p.~32; \citeauthor{yan2025}, \citeyear{yan2025}, p.~1--2). A seção~\ref{sec:2.6} retoma essa forma de explicação e a distingue de uma segunda, que recorre ao funcionamento do interpretador.
+
+\section{AgentSpeak e Jason}
+\label{sec:2.3}
+
+O AgentSpeak(L), proposto por Rao em 1996, é uma das formalizações mais conhecidas do modelo BDI \cite[p.~20]{ahlbrecht2024b}, e estende a programação lógica para a arquitetura BDI \cite[p.~6]{bordini2007}. Este texto o chama também de AgentSpeak. Nessa linguagem, um agente é definido por um conjunto de crenças e um conjunto de planos, e os objetivos são de dois tipos: um objetivo de realização (\code{!g}) indica um estado do mundo que o agente quer alcançar, e um objetivo de teste (\code{?g}) consulta as crenças. A adição (\code{+}) ou a remoção (\code{-}) de uma crença ou de um objetivo constitui um evento, e são os eventos que acionam os planos \cite[p.~6]{bordini2007}.
+
+Cada plano é escrito na forma \code{gatilho : contexto <- corpo}. O gatilho é o evento que o plano trata; o contexto é uma conjunção de literais que precisa ser consequência lógica das crenças atuais para que o plano possa ser usado; e o corpo é a sequência de instruções a executar, cada uma delas uma ação, um subobjetivo ou uma atualização de crença \cite[p.~6]{bordini2007}. Dessa estrutura vêm dois conceitos usados ao longo do texto: um plano cujo gatilho corresponde ao evento é relevante para ele, e um plano relevante cujo contexto é verdadeiro é aplicável \cite[p.~8]{bordini2007}.
+
+O Jason é um interpretador, implementado em Java, de uma versão estendida do AgentSpeak, que acrescenta à linguagem original, entre outros recursos, a comunicação entre agentes baseada em atos de fala e as ações internas \cite[p.~3]{bordini2007}. A sua gramática admite também regras na base de crenças \cite[p.~13]{bordini2007}. As funções de seleção do interpretador são métodos da classe do agente, que quem programa pode substituir; nas versões padrão, elas escolhem o primeiro evento da fila, a primeira opção aplicável, a primeira mensagem da caixa e a primeira intenção da fila \cite[p.~21]{bordini2007}. Essas funções determinam as decisões que a seção~\ref{sec:2.4} descreve, e a Listagem~\ref{lst:agente} mostra um agente que serve de exemplo para essa descrição.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=AgentSpeak,caption={Agente que decide como sair de casa},label={lst:agente},captionpos=t,columns=fullflexible,keepspaces=true]
+chovendo.                          // crença inicial
+!sair.                             // objetivo inicial
+
++!sair : true
+   <- .print("vou sair");
+      !proteger.                   // subobjetivo
+
++!proteger : chovendo
+   <- pegar(guarda_chuva).         // ação no ambiente
+
++!proteger : not chovendo
+   <- .print("sem chuva").
+\end{lstlisting}
+\fonte{elaborada pelo autor.}
+\end{minipage}
+\medskip
+
+Os dois planos de \code{+!proteger} são relevantes para o evento \code{+!proteger}, porque têm esse evento como gatilho, e qual deles é aplicável depende da crença \code{chovendo}.
+
+\section{O ciclo de raciocínio do Jason}
+\label{sec:2.4}
+
+As decisões que o código-fonte não descreve são tomadas no ciclo de raciocínio, que o interpretador repete enquanto o agente está ativo. Na descrição do AgentSpeak, cada volta do ciclo atualiza os eventos a partir da percepção e da execução das intenções, escolhe um evento, encontra os planos relevantes e, entre eles, os aplicáveis, escolhe um plano, empilha esse plano numa intenção existente ou cria uma intenção nova, escolhe uma intenção e executa a primeira instrução do corpo do plano no topo dela \cite[p.~8--9]{bordini2007}.
+
+O código do Jason organiza essa sequência em três fases, Sense, Deliberate e Act, executadas nessa ordem. Por padrão, cada fase executa uma vez por ciclo, mas a configuração do agente pode repeti-las dentro do mesmo ciclo. Cada fase se divide em etapas, e cada etapa contém uma decisão do interpretador (Figura~\ref{fig:ciclo}).
+
+A fase Sense trata do que chega ao agente. A etapa de percepção lê as percepções do ambiente e atualiza as crenças, e cada crença adicionada ou removida gera um evento; conforme a configuração, a percepção pode ocorrer apenas a cada N ciclos. Em seguida, a etapa de leitura de mensagem escolhe uma mensagem da caixa e a processa: um \code{tell} adiciona uma crença, e um \code{achieve} gera um evento. Os eventos gerados nessa fase entram na fila que a deliberação consome.
+
+A fase Deliberate decide o que fazer com um desses eventos. A seleção de evento retira um evento da fila, e a seleção de plano procura um plano para ele. No caminho padrão, o interpretador percorre os planos candidatos na ordem da biblioteca, testa o gatilho e o contexto de cada um e para no primeiro que serve, de modo que os candidatos posteriores não chegam a ser avaliados. Dessa avaliação, o interpretador guarda apenas se houve ou não uma unificação que torna o contexto verdadeiro, sem registrar o resultado de cada termo. Quando nenhum plano é aplicável, o evento é descartado, por padrão, ou, se for um subobjetivo, a intenção que o gerou falha. Quando há um plano, a etapa seguinte o empilha: um evento externo cria uma intenção nova, e um subobjetivo empilha o plano sobre a intenção que o gerou \cite[p.~8]{bordini2007}.
+
+A fase Act executa o que foi decidido. A primeira etapa trata o retorno das ações externas já executadas, retomando ou fazendo falhar a intenção que esperava por elas. A seleção de intenção retira uma intenção da fila, e o interpretador executa a próxima instrução do plano no topo dessa intenção, que então volta ao fim da fila; assim, a execução se alterna entre as intenções ativas do agente. A última etapa retira da intenção os planos que terminaram.
+
+\begin{figure}[htbp]
+\centering
+\caption{Ciclo de raciocínio do Jason, com as três fases e as etapas de cada uma}
+\label{fig:ciclo}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  etapa/.style={draw, rounded corners=2pt, fill=white, text width=3.0cm, align=center, minimum height=1.05cm, inner sep=3pt},
+  fase/.style={draw, dashed, rounded corners=4pt, inner sep=6pt},
+  seta/.style={-{Stealth[length=2.2mm]}, thick},
+  rotulo/.style={font=\small\bfseries}
+]
+% Sense
+\node[etapa] (perc) at (0,0) {Percepção\\{\scriptsize\code{perceive}}};
+\node[etapa, below=0.55cm of perc] (msg) {Leitura de mensagem\\{\scriptsize\code{ProcMsg}}};
+% Deliberate
+\node[etapa] (selev) at (5.9,0) {Seleção de evento\\{\scriptsize\code{SelEv}}};
+\node[etapa, below=0.55cm of selev] (selpl) {Seleção de plano\\{\scriptsize\code{FindOp}}};
+\node[etapa, below=0.55cm of selpl] (addim) {Empilhamento do plano\\{\scriptsize\code{AddIM}}};
+% Act
+\node[etapa] (procact) at (11.8,0) {Retorno de ação\\{\scriptsize\code{ProcAct}}};
+\node[etapa, below=0.55cm of procact] (selint) {Seleção de intenção\\{\scriptsize\code{SelInt}}};
+\node[etapa, below=0.55cm of selint] (exec) {Execução da instrução\\{\scriptsize\code{ExecInt}}};
+\node[etapa, below=0.55cm of exec] (clr) {Retirada dos planos terminados\\{\scriptsize\code{ClrInt}}};
+% Fases
+\begin{scope}[on background layer]
+\node[fase, fit=(perc)(msg), label={[rotulo]above:Sense}] (sense) {};
+\node[fase, fit=(selev)(selpl)(addim), label={[rotulo]above:Deliberate}] (delib) {};
+\node[fase, fit=(procact)(selint)(exec)(clr), label={[rotulo]above:Act}] (act) {};
+\end{scope}
+% Sequência dentro de cada fase
+\draw[seta] (perc) -- (msg);
+\draw[seta] (selev) -- (selpl);
+\draw[seta] (selpl) -- (addim);
+\draw[seta] (procact) -- (selint);
+\draw[seta] (selint) -- (exec);
+\draw[seta] (exec) -- (clr);
+% Passagem entre fases
+\draw[seta] (msg.east) -- ++(1.0,0) coordinate (q1) |- (selev.west);
+\node[font=\scriptsize, align=left, anchor=west] at ($(q1)+(0.06,0.55)$) {fila de\\eventos};
+\draw[seta] (addim.east) -- ++(1.0,0) coordinate (q2) |- (procact.west);
+\node[font=\scriptsize, align=left, anchor=west] at ($(q2)+(0.06,0.55)$) {fila de\\intenções};
+% Próximo ciclo
+\draw[seta] (clr.south) -- ++(0,-0.5) -| ([xshift=-0.5cm]sense.west) node[pos=0.25, below, font=\scriptsize] {próximo ciclo} |- (perc.west);
+\end{tikzpicture}
+\fonte{elaborada pelo autor, a partir de \citeonline[p.~8]{bordini2007} e do código do Jason.}
+\end{figure}
+
+O Quadro~\ref{qua:linha-do-tempo} aplica esse ciclo ao agente da Listagem~\ref{lst:agente} e mostra, ciclo a ciclo, as decisões das fases Deliberate e Act.
+
+\begin{quadro}[htbp]
+\centering
+\caption{Linha do tempo do agente da Listagem~\ref{lst:agente}}
+\label{qua:linha-do-tempo}
+\footnotesize
+\setstretch{1.15}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1.1cm}|Y|Y|}
+\hline
+\textbf{Ciclo} & \textbf{Deliberate} & \textbf{Act} \\
+\hline
+1 & seleciona o evento \code{+!sair}; o único plano serve; cria a intenção i1 & executa \code{.print("vou sair")} \\
+\hline
+2 & não há evento & executa \code{!proteger}: gera o evento \code{+!proteger}, e i1 espera por ele \\
+\hline
+3 & seleciona \code{+!proteger}; o primeiro candidato tem contexto \code{chovendo} verdadeiro e é escolhido; o segundo não é avaliado; empilha o plano em i1 & executa \code{pegar(guarda_chuva)}, que vai para o ambiente; i1 espera o retorno \\
+\hline
+4 & não há evento & recebe o retorno da ação; o plano de \code{+!proteger} e depois o de \code{+!sair} terminam e saem de i1 \\
+\hline
+\end{tabularx}
+\fonte{elaborado pelo autor.}
+\end{quadro}
+
+No ciclo 3, a pergunta ``por que o agente não imprimiu `sem chuva'?'' tem resposta no próprio ciclo: o segundo plano não chegou a ser testado, porque o primeiro serviu. Essa resposta não está no código-fonte, que contém os dois planos, nem no estado do agente ao fim do ciclo, que mostra apenas o plano escolhido na intenção. Ela está na decisão da etapa de seleção de plano, e é no nível dessas decisões que este trabalho propõe explicar o raciocínio do agente.
+
+\section{Depuração de programas}
+\label{sec:2.5}
+
+Explicar essas decisões é uma necessidade da depuração. Depurar é encontrar e reduzir os defeitos de um programa, e, como um defeito costuma ser percebido por um comportamento inesperado, localizá-lo exige explicar por que esse comportamento ocorreu \cite[p.~31]{hindriks2012}. A compreensão do programa é uma das subtarefas da depuração: quem depura precisa entender por que um defeito ocorre antes de corrigi-lo \cite[p.~942--943]{koeman2017a}. As técnicas de depuração diferem na forma como dão acesso a essa compreensão.
+
+Uma primeira família de técnicas suspende a execução em pontos de parada e a avança passo a passo para que quem depura inspecione o estado. Em linguagens de agentes, os pontos de parada são de dois tipos: os que correspondem a um lugar no código e os que correspondem a um ponto do ciclo, como a chegada de uma mensagem, que não tem linha no programa \cite[p.~944]{koeman2017a}. O Mind Inspector, a ferramenta de inspeção do Jason, oferece controles dessa família: ele tem controles para avançar um ciclo ou executar até um plano anotado como ponto de parada \cite[p.~19]{bordini2007}.
+
+Suspender a execução, porém, tem um custo em sistemas concorrentes. Avançar o agente passo a passo é um processo intrusivo, porque o agente passa a operar de forma diferente de como operaria sem a interrupção, e defeitos que aparecem numa execução normal, em especial os de concorrência, deixam de se reproduzir \cite[p.~245]{collier2007}. A propriedade oposta, registrar a execução sem alterar o comportamento do programa, pode ser medida: em 126 sistemas de alunos, as mesmas falhas ocorreram com e sem o registro da execução \cite[p.~269--270]{koeman2017b}.
+
+As outras duas famílias trabalham sobre a execução registrada. A depuração omnisciente grava a execução de modo a permitir voltar no tempo por ela \cite[p.~265]{koeman2017b}. A depuração por perguntas responde a questões como ``por que isto aconteceu?'' e ``por que aquilo não aconteceu?'', e a do Whyline foi adaptada ao AgentSpeak \cite[p.~251]{winikoff2017}. As duas famílias se complementam: o registro da depuração omnisciente é apontado como ponto de partida para um mecanismo que responda a essas perguntas a partir do histórico \cite[p.~271]{koeman2017b}. Responder a elas exige definir o que conta como explicação de um agente, tema da próxima seção.
+
+\section{Explicação do comportamento de agentes}
+\label{sec:2.6}
+
+Uma explicação do comportamento de um agente pode ser de dois tipos. A explicação de razão apresenta os motivos do agente nos conceitos do programa, como crenças e objetivos, e a explicação de mecanismo apresenta o comportamento em termos da estratégia de avaliação da linguagem, como a ordem em que as regras são testadas \cite[p.~32]{hindriks2012}. A pergunta sobre o ciclo 3 do Quadro~\ref{qua:linha-do-tempo} admite as duas: o agente pegou o guarda-chuva porque acreditava que estava chovendo, o que é uma razão, e o plano que imprime ``sem chuva'' não foi testado porque o interpretador para no primeiro plano aplicável, o que é um mecanismo.
+
+O nível de detalhe da explicação varia com quem pergunta. Um arcabouço para agentes Jason separa o nível de implementação, voltado a quem programa, do nível de projeto, voltado a quem projeta, e do nível de domínio, voltado ao usuário final \cite[p.~2]{yan2025}.
+
+Os estudos com pessoas encontrados na revisão tratam do usuário final. Num questionário com 20 pessoas leigas, a explicação de uma ação pela crença que a habilitou foi a mais escolhida, em especial para ações que dependem do ambiente \cite[p.~130--132]{harbers2010}. Esse estudo mediu preferência, e não utilidade. Num estudo com 104 pessoas, a explicação contrastiva (``por que X e não Y?'') gerou mais confiança do que a explicação completa, e, em dois de seis cenários, quem recebeu a explicação completa acreditou menos que o sistema agiu corretamente do que quem não recebeu explicação alguma \cite[p.~7--8]{winikoff2026}.
+
+Como nenhum desses estudos teve pessoas depurando um programa, os seus resultados não se transferem diretamente a quem depura, mas indicam dois pontos a verificar com esse público: a crença do contexto como explicação de uma escolha e o efeito de mostrar muitas opções descartadas. O público deste trabalho é quem programa e depura agentes, inclusive estudantes que aprendem a programá-los, e a explicação de interesse é a de cada etapa do ciclo: por que este evento, este plano, esta mensagem e esta intenção foram escolhidos naquele momento, e por que os outros candidatos não foram.
+
+\section{Princípios de projeto}
+\label{sec:2.7}
+
+Para que uma ferramenta ofereça esse tipo de explicação, é preciso definir o que ela deve registrar e como deve apresentar o que registrou, e este trabalho expressa essas definições como princípios de projeto. Um princípio de projeto é, aqui, uma prescrição sobre o que uma ferramenta deve fazer, escrita na forma ``para [quem] atingir [objetivo] em [contexto], a ferramenta deve [X], porque [mecanismo]''. A forma obriga a declarar o público, o objetivo, as condições em que o princípio vale e o mecanismo pelo qual ele leva ao objetivo. É o mecanismo que torna o princípio testável, porque, se ele não se confirmar na avaliação, o princípio perde a sua justificativa.
+
+A pesquisa sobre depuração de agentes já recorre a princípios desse tipo. O método de projeto de depuradores para linguagens de agentes parte de princípios como a usabilidade, a transparência, entendida como uma correspondência um a um entre o que o usuário vê e o que o interpretador faz, e o imediatismo temporal, espacial e semântico entre fatos relacionados \cite[p.~952]{koeman2017a}. Os princípios propostos neste trabalho seguem a mesma direção, aplicada à explicação das decisões do ciclo. O capítulo~4 os enuncia, com a origem de cada um, e descreve a ferramenta que os instancia.

@@ -1,0 +1,55 @@
+\newcommand{\spaceH}[1]{\ \ \ \ \ }
+\newcommand{\spaceAction}[1]{\- \spaceH \spaceH \spaceH }
+
+\newcommand{\tikzcmark}{
+\tikz[scale=0.23] {
+    \draw[line width=0.7,line cap=round] (0.25,0) to [bend left=10] (1,1);
+    \draw[line width=0.8,line cap=round] (0,0.35) to [bend right=1] (0.23,0);
+}}
+
+% ------------- Comandos do TCC -------------
+% Código em linha, mostrado como está escrito, em fonte monoespaçada.
+\newcommand{\code}[1]{{\ttfamily\spaceskip=\fontdimen2\font\relax\detokenize{#1}}}
+
+% Fonte e nota abaixo de tabelas, quadros, figuras e listagens (ABNT NBR 14724).
+\newcommand{\fonte}[1]{\par\vspace{0.4em}{\small\setstretch{1}\noindent Fonte: #1\par}}
+\newcommand{\nota}[1]{\par\vspace{0.2em}{\small\setstretch{1}\justifying\noindent Nota: #1\par}}
+
+% Quadros (tabelas de texto), com numeração e lista próprias.
+\newlistof{quadro}{loq}{Lista de Quadros}
+\makeatletter
+\providecommand{\fps@quadro}{htbp}
+\providecommand{\ftype@quadro}{4}
+\def\ext@quadro{loq}
+\def\fnum@quadro{Quadro~\thequadro}
+\newenvironment{quadro}{\@float{quadro}}{\end@float}
+\makeatother
+\renewcommand{\thequadro}{\arabic{quadro}}
+\setlength{\cftbeforeloqtitleskip}{-2em}
+\setlength{\cftafterloqtitleskip}{2em}
+\renewcommand{\cftloqtitlefont}{\hfill\bfseries\large}
+\renewcommand{\cftafterloqtitle}{\hfill}
+\renewcommand{\cftquadropresnum}{QUADRO\enspace}
+\renewcommand{\cftquadroaftersnum}{:}
+\settowidth{\mylen}{\cftquadropresnum\cftquadroaftersnum}
+\addtolength{\cftquadronumwidth}{\mylen}
+
+% Listagens de código: legenda acima e nome em português.
+\renewcommand{\lstlistingname}{Listagem}
+\renewcommand{\lstlistlistingname}{Lista de Listagens}
+\AtBeginDocument{\counterwithout{lstlisting}{chapter}}
+
+% Tabelas e quadros com espaçamento simples e colunas alinhadas à esquerda.
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Linguagem AgentSpeak para listagens: comentários, cadeias e acentos.
+\lstdefinelanguage{AgentSpeak}{
+  sensitive=true,
+  morecomment=[l]{//},
+  morestring=[b]",
+  commentstyle=\color{comment}\itshape,
+  stringstyle=\color{string},
+  basicstyle=\small\ttfamily,
+  literate={ç}{{\c{c}}}1 {ã}{{\~a}}1 {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1
+           {ó}{{\'o}}1 {ú}{{\'u}}1 {ê}{{\^e}}1 {ô}{{\^o}}1 {õ}{{\~o}}1
+}
